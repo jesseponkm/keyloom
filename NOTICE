@@ -1,0 +1,7 @@
+Keyloom
+
+An independent keymap editor for keyboards running ZMK firmware. Not made or endorsed by the ZMK project.
+
+Message definitions and some behavior follow ZMK Studio (https://github.com/zmkfirmware/zmk-studio),
+Copyright The ZMK Contributors, licensed under the Apache License, Version 2.0.
+The Barlow typeface is Copyright The Barlow Project Authors, licensed under the SIL Open Font License 1.1.

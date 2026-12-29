@@ -1,0 +1,74 @@
+name: Build
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: bash linux/test.sh
+      - name: Pack for Linux
+        run: |
+          version=$(node -p "require('./package.json').version")
+          dir=keyloom-$version
+          mkdir -p out "$dir"
+          cp linux/keyloom linux/server.py linux/README.txt LICENSE NOTICE "$dir/"
+          cp -r dist "$dir/ui"
+          chmod +x "$dir/keyloom"
+          tar czf "out/Keyloom-$version-linux-portable.tar.gz" "$dir"
+      - uses: actions/upload-artifact@v7
+        with: { name: dist, path: dist }
+      - uses: actions/upload-artifact@v7
+        with: { name: linux, path: out }
+
+  windows:
+    needs: web
+    runs-on: windows-2025
+    env: { DOTNET_CLI_TELEMETRY_OPTOUT: 1 }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with: { dotnet-version: 9.0.x }
+      - uses: actions/download-artifact@v8
+        with: { name: dist, path: dist }
+      - name: Build exe and installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $version = (Get-Content package.json | ConvertFrom-Json).version
+          dotnet publish windows -c Release -o release -p:Version=$version
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DVersion=$version" windows\installer.iss
+          Copy-Item release\Keyloom.exe "out\Keyloom-$version-windows-portable.exe"
+      - uses: actions/upload-artifact@v7
+        with: { name: windows, path: out }
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [web, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { pattern: "{linux,windows}", path: out, merge-multiple: true }
+      - name: Publish
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          version=$(node -p "require('./package.json').version")
+          [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "Tag and package.json version differ"; exit 1; }
+          (cd out && sha256sum Keyloom-* > SHA256SUMS.txt)
+          gh release create "$GITHUB_REF_NAME" out/* --title "Keyloom $version" --notes-file .github/release-notes.md

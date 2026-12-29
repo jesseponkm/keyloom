@@ -1,0 +1,11 @@
+{
+  "name": "Keyloom",
+  "short_name": "Keyloom",
+  "description": "Edit the keymap of your ZMK keyboard, live.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e4e9e5",
+  "theme_color": "#12484a",
+  "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

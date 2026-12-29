@@ -1,0 +1,45 @@
+#!/bin/sh
+# Opens Keyloom in its own window using an installed Chrome, Chromium, Edge or Brave.
+# Usage: keyloom [--install | --uninstall]
+set -eu
+here=$(dirname "$(readlink -f "$0")")
+data=${XDG_DATA_HOME:-$HOME/.local/share}
+entry=$data/applications/keyloom.desktop
+
+case "${1:-}" in
+  --install)
+    mkdir -p "$data/keyloom" "$data/applications"
+    if [ "$here" != "$(readlink -f "$data/keyloom")" ]; then
+      rm -rf "$data/keyloom/ui"
+      cp -r "$here/keyloom" "$here/server.py" "$here/ui" "$data/keyloom/"
+    fi
+    cat > "$entry" <<EOF
+[Desktop Entry]
+Type=Application
+Name=Keyloom
+Comment=Edit the keymap of your ZMK keyboard
+Exec="$data/keyloom/keyloom"
+Icon=$data/keyloom/ui/icon.svg
+Categories=Utility;
+EOF
+    echo "Installed. Keyloom is in your applications menu."
+    exit ;;
+  --uninstall)
+    rm -rf "$data/keyloom" "$entry"
+    echo "Removed."
+    exit ;;
+esac
+
+browser=
+for b in google-chrome google-chrome-stable chromium chromium-browser microsoft-edge microsoft-edge-stable brave-browser; do
+  if command -v "$b" >/dev/null 2>&1; then browser=$b; break; fi
+done
+if [ -z "$browser" ]; then
+  echo "Keyloom needs Chrome, Chromium, Edge or Brave. Install one and try again." >&2
+  exit 1
+fi
+if ! command -v python3 >/dev/null 2>&1; then
+  echo "Keyloom needs python3. Install it and try again." >&2
+  exit 1
+fi
+exec python3 "$here/server.py" "$browser"
