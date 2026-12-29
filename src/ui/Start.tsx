@@ -4,6 +4,7 @@ import { isNative } from "../native";
 import { connect, status } from "../store";
 import { hasBluetooth, hasSerial, openBluetooth, openSerial, portKey } from "../transports";
 import { DeviceList } from "./DeviceList";
+import { Signature } from "./Signature";
 
 const nameOf = (port: SerialPort) => {
   try {
@@ -74,6 +75,7 @@ export function Start() {
             ? "Your firmware needs ZMK Studio support turned on."
             : "This browser can't talk to USB keyboards. Open this page in Chrome or Edge on a computer."}
       </p>
+      <Signature />
     </main>
   );
 }

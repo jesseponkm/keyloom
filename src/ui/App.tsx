@@ -6,6 +6,7 @@ import { Editor } from "./Editor";
 import { Header } from "./Header";
 import { Layers } from "./Layers";
 import { Modal } from "./Modal";
+import { Signature } from "./Signature";
 import { Start } from "./Start";
 
 function shortcuts(e: KeyboardEvent) {
@@ -60,6 +61,7 @@ function Workspace() {
             <a href="https://github.com/zmkfirmware/zmk-studio" target="_blank" rel="noreferrer">ZMK Studio</a>, © The ZMK
             Contributors.
           </p>
+          <Signature />
         </Modal>
       )}
     </div>

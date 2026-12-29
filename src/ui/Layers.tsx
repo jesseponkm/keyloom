@@ -2,6 +2,7 @@ import { useSignal } from "@preact/signals";
 import {
   addLayer, keymap, layer, layerId, layerIndex, layers, layoutIndex, layouts, moveLayer, removeLayer, renameLayer, setLayout,
 } from "../store";
+import { Signature } from "./Signature";
 
 export function Layers() {
   const renaming = useSignal(false);
@@ -91,6 +92,7 @@ export function Layers() {
           </select>
         </label>
       )}
+      <Signature />
     </aside>
   );
 }

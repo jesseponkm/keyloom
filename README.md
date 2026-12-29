@@ -50,4 +50,4 @@ Serve `dist/` over HTTPS (or localhost); browsers block Web Serial otherwise. In
 
 To release, set the version in `package.json`, then push a matching tag such as `v0.1.0`. GitHub Actions builds and publishes the files.
 
-Independent project, not made or endorsed by the ZMK project. Apache License 2.0; see `NOTICE`.
+Made by [tocky](https://tocky.io.vn). Independent project, not made or endorsed by the ZMK project. Apache License 2.0; see `NOTICE`.

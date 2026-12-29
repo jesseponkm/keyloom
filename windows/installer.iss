@@ -7,7 +7,8 @@
 AppId={{6C0B8A52-3B0E-4C5B-9B0D-7E1C2F6E4A91}
 AppName=Keyloom
 AppVersion={#Version}
-AppPublisher=Keyloom
+AppPublisher=Tocky
+AppPublisherURL=https://tocky.io.vn
 DefaultDirName={autopf}\Keyloom
 DisableProgramGroupPage=yes
 ; Installs for the current user, so no administrator prompt.
