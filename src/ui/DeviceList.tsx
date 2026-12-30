@@ -11,7 +11,7 @@ const remembered = (d: NativeDevice) => {
   }
 };
 
-/** Keyboards found by the Windows app. Refreshes itself while it's on screen. */
+/** Keyboards connected right now, as reported by the Windows app. Refreshes itself while it's on screen. */
 export function DeviceList() {
   const devices = useSignal<NativeDevice[] | null>(null);
   const opening = useSignal("");
@@ -24,7 +24,7 @@ export function DeviceList() {
       if (status.value === "idle") {
         try {
           const found = await listDevices();
-          if (!gone) devices.value = found.sort((a, b) => Number(b.online) - Number(a.online) || a.label.localeCompare(b.label));
+          if (!gone) devices.value = found.sort((a, b) => a.label.localeCompare(b.label));
         } catch (e) {
           if (devices.value === null) fail(e);
           devices.value ??= [];
@@ -43,7 +43,7 @@ export function DeviceList() {
   if (!devices.value.length)
     return (
       <p class="note">
-        No keyboard found yet. Plug it in over USB, or pair it in Windows Bluetooth settings. It appears here by itself.
+        No keyboard connected. Plug one in over USB, or turn on one you have paired in Windows Bluetooth settings. It appears here by itself.
       </p>
     );
   return (
@@ -63,9 +63,7 @@ export function DeviceList() {
                 ? "Connecting…"
                 : d.kind === "usb"
                   ? `USB, ${d.id}`
-                  : d.online
-                    ? "Bluetooth, connected"
-                    : "Bluetooth, not connected"}
+                  : "Bluetooth"}
             </span>
           </button>
         </li>

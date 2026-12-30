@@ -5,8 +5,6 @@ export interface NativeDevice {
   id: string;
   label: string;
   kind: "ble" | "usb";
-  /** Whether the keyboard is reachable right now. */
-  online: boolean;
 }
 
 interface Bridge {

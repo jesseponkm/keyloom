@@ -8,7 +8,7 @@ using Windows.Devices.SerialCommunication;
 
 namespace Keyloom;
 
-record Device(string Id, string Label, string Kind, bool Online);
+record Device(string Id, string Label, string Kind);
 
 /// <summary>An open byte pipe to one keyboard. Closed fires once, however the link ends.</summary>
 abstract class Link : IDisposable
@@ -36,7 +36,7 @@ static partial class Devices
     [GeneratedRegex(@"\((COM\d+)\)")]
     private static partial Regex ComPort();
 
-    /// <summary>Lists paired Bluetooth keyboards that offer the Studio service, and USB serial ports. Doesn't connect to anything.</summary>
+    /// <summary>Lists Bluetooth keyboards connected right now that offer the Studio service, and USB serial ports. Paired keyboards that are off or away are left out. Doesn't connect to anything.</summary>
     public static async Task<List<Device>> List()
     {
         var found = new List<Device>();
@@ -44,14 +44,14 @@ static partial class Devices
         foreach (var id in services.Select(s => Address().Match(s.Id)).Where(m => m.Success).Select(m => m.Groups[1].Value.ToUpperInvariant()).Distinct())
         {
             using var device = await BluetoothLEDevice.FromBluetoothAddressAsync(Convert.ToUInt64(id, 16));
-            if (device != null)
-                found.Add(new(id, device.Name, "ble", device.ConnectionStatus == BluetoothConnectionStatus.Connected));
+            if (device?.ConnectionStatus == BluetoothConnectionStatus.Connected)
+                found.Add(new(id, device.Name, "ble"));
         }
         foreach (var port in await DeviceInformation.FindAllAsync(SerialDevice.GetDeviceSelector()))
         {
             var com = ComPort().Match(port.Name);
             if (com.Success && port.Id.Contains("USB#VID", StringComparison.OrdinalIgnoreCase))
-                found.Add(new(com.Groups[1].Value, port.Name, "usb", true));
+                found.Add(new(com.Groups[1].Value, port.Name, "usb"));
         }
         return found;
     }
